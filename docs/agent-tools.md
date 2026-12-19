@@ -214,3 +214,26 @@ and selector tests. Keep profiles about capabilities, loading and native setting
 Do not hardcode paid models, require unrelated setup or infer delegation support
 from a brand. Keep native adapters and optional role prompts out of common startup.
 Test a new native session before claiming discovery works.
+
+## Two-stage planning and execution
+
+Consumer repositories can pair upstream snapshot planning (for example, a web planner
+importing a repository snapshot) with downstream local execution:
+
+1. **Upstream planning** reads root `AGENTS.md` (the single router; no duplicate
+   `GEMINI.md` is required), `docs/roadmap/ROADMAP.md`, `docs/domain/`, `docs/adr/`,
+   and `docs/specs/active/`. It ignores `docs/specs/archive/` and `docs/specs/ideas/`
+   by default and outputs self-contained `SPEC-XXX-short-title.md` (+ optional
+   `.feature`) files into `docs/specs/active/` using `docs/specs/TEMPLATE.md` and
+   `docs/specs/TEMPLATE.feature`.
+2. **Downstream execution** reads `docs/roadmap/ROADMAP.md` and the target active spec,
+   implements and verifies the change, then closes out by checking off the spec ID in
+   `ROADMAP.md` (without rewriting relative paths), replacing stale lines in
+   `docs/domain/` in place (`< 200` lines each, current-state only), setting
+   `status: done` with evidence, and moving the spec (+ `.feature`) from
+   `docs/specs/active/` to `docs/specs/archive/`.
+
+Scaffold missing templates in a consumer repo with
+`python3 harness/install_project.py /path/to/project --project name --with-context --apply`.
+The scaffold composes with `agentic-harness` startup routing and never overwrites
+existing files.

@@ -9,13 +9,20 @@ Use the project installer from this template checkout (Python 3.9+, no dependenc
 ```bash
 python3 harness/install_project.py /absolute/path/to/project --project project-name
 python3 harness/install_project.py /absolute/path/to/project --project project-name --apply
+python3 harness/install_project.py /absolute/path/to/project --project project-name --with-context --apply
 ```
 
 The first command previews changes without writing. The second creates missing
 logger/config files and configured journal/report directories, appends ignore rules,
-and runs the installed logger's config check. It works from another working directory
-when invoked using an absolute script path. The project directory must already exist.
-It need not be a Git checkout; installation does not initialize Git or commit anything.
+and runs the installed logger's config check. Adding `--with-context` also scaffolds
+missing generic context templates (`AGENTS.md`, `docs/roadmap/ROADMAP.md`,
+`docs/domain/GLOSSARY.md`, `docs/domain/ARCHITECTURE.md`, `docs/adr/README.md`,
+`docs/specs/TEMPLATE.md`, `docs/specs/TEMPLATE.feature`, and empty
+`docs/specs/{active,ideas,archive}/` directories) plus `/.harness/local.json` and
+`/AGENTS.local.md` ignore rules, without overwriting any existing files or crossing
+symlinks. It works from another working directory when invoked using an absolute
+script path. The project directory must already exist. It need not be a Git checkout;
+installation does not initialize Git or commit anything.
 
 Existing config, journal records, instructions, skills, and unrelated files are
 preserved. Reruns with matching assets make no changes. A differing CLI, mismatched

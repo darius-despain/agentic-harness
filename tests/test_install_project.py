@@ -22,10 +22,13 @@ class ProjectInstallTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def run_install(self, apply=True, success=True):
-        result = subprocess.run([sys.executable, '-B', str(SCRIPT), str(self.root),
-                                 '--project', 'fixture', *(['--apply'] if apply else [])],
-                                cwd='/tmp', capture_output=True, text=True)
+    def run_install(self, apply=True, success=True, with_context=False):
+        cmd = [sys.executable, '-B', str(SCRIPT), str(self.root), '--project', 'fixture']
+        if apply:
+            cmd.append('--apply')
+        if with_context:
+            cmd.append('--with-context')
+        result = subprocess.run(cmd, cwd='/tmp', capture_output=True, text=True)
         self.assertEqual(result.returncode, 0 if success else 1, result.stderr)
         return result
 
@@ -140,6 +143,67 @@ class ProjectInstallTests(unittest.TestCase):
                 result = install_project.main()
                 self.assertEqual(result, 1)
                 self.assertIn('Installation error: mock error', mock_stderr.getvalue())
+
+
+    def test_with_context_preview_apply_and_idempotence(self):
+        preview = json.loads(self.run_install(apply=False, with_context=True).stdout)
+        self.assertIn('create AGENTS.md', preview['changes'])
+        self.assertIn('create docs/specs/active/', preview['changes'])
+        self.assertEqual(list(self.root.iterdir()), [])
+        self.run_install(with_context=True)
+        for rel in (
+            'AGENTS.md',
+            'docs/roadmap/ROADMAP.md',
+            'docs/domain/GLOSSARY.md',
+            'docs/domain/ARCHITECTURE.md',
+            'docs/adr/README.md',
+            'docs/specs/TEMPLATE.md',
+            'docs/specs/TEMPLATE.feature',
+        ):
+            self.assertTrue((self.root / rel).is_file(), rel)
+        for rel_dir in ('docs/specs/active', 'docs/specs/ideas', 'docs/specs/archive'):
+            self.assertTrue((self.root / rel_dir).is_dir(), rel_dir)
+        ignore_lines = (self.root / '.gitignore').read_text().splitlines()
+        self.assertIn('/.harness/local.json', ignore_lines)
+        self.assertIn('/AGENTS.local.md', ignore_lines)
+        before = {str(p.relative_to(self.root)): p.read_bytes()
+                  for p in self.root.rglob('*') if p.is_file()}
+        rerun = json.loads(self.run_install(with_context=True).stdout)
+        self.assertEqual(rerun['changes'], [])
+        after = {str(p.relative_to(self.root)): p.read_bytes()
+                 for p in self.root.rglob('*') if p.is_file()}
+        self.assertEqual(before, after)
+
+    def test_with_context_preserves_existing_context_files(self):
+        (self.root / 'AGENTS.md').write_text('custom agents router\n')
+        (self.root / 'docs/roadmap').mkdir(parents=True)
+        (self.root / 'docs/roadmap/ROADMAP.md').write_text('custom roadmap\n')
+        self.run_install(with_context=True)
+        self.assertEqual((self.root / 'AGENTS.md').read_text(), 'custom agents router\n')
+        self.assertEqual((self.root / 'docs/roadmap/ROADMAP.md').read_text(), 'custom roadmap\n')
+        self.assertTrue((self.root / 'docs/domain/GLOSSARY.md').is_file())
+        self.assertTrue((self.root / 'docs/specs/TEMPLATE.md').is_file())
+
+    def test_with_context_rejects_symlink_targets_before_writes(self):
+        with tempfile.TemporaryDirectory() as outside:
+            (self.root / 'docs').symlink_to(outside, target_is_directory=True)
+            self.run_install(with_context=True, success=False)
+            self.assertFalse((self.root / 'harness').exists())
+            self.assertFalse((self.root / 'AGENTS.md').exists())
+            self.assertEqual(list(Path(outside).iterdir()), [])
+        with tempfile.TemporaryDirectory() as outside_file_dir:
+            root2 = Path(tempfile.mkdtemp())
+            self.addCleanup(lambda: __import__('shutil').rmtree(root2, ignore_errors=True))
+            outside_file = Path(outside_file_dir) / 'AGENTS.md'
+            outside_file.write_text('external\n')
+            (root2 / 'AGENTS.md').symlink_to(outside_file)
+            result = subprocess.run(
+                [sys.executable, '-B', str(SCRIPT), str(root2), '--project', 'fixture', '--apply', '--with-context'],
+                cwd='/tmp', capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertFalse((root2 / 'harness').exists())
+            self.assertFalse((root2 / 'docs').exists())
+            self.assertEqual(outside_file.read_text(), 'external\n')
 
 
 if __name__ == '__main__':

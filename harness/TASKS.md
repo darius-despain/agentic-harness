@@ -9,3 +9,25 @@
 
 Existing authorization remains valid across turns. Integrating and publishing an
 already approved change does not start a new task or require repeating approval.
+
+## Two-stage context layout (upstream planning -> downstream execution)
+
+Projects adopting two-stage planning use [the context templates](../templates/context/) (scaffolded optionally with `harness/install_project.py --with-context`):
+
+- `docs/roadmap/ROADMAP.md` — ordered milestones with `- [ ]` / `- [x]` checkboxes referencing specs by stable ID only (never fragile relative `active/`/`archive/` paths).
+- `docs/domain/GLOSSARY.md` & `docs/domain/ARCHITECTURE.md` — concise, current-state truth (`< 200` lines each). Update or replace stale lines in place; never append changelogs or temporary bug notes.
+- `docs/adr/` — durable architectural decisions and rationale.
+- `docs/specs/active/` — dropzone for queued/in-progress specs (`SPEC-XXX-short-title.md` + optional `.feature`). Upstream planners ignore `docs/specs/archive/` and `docs/specs/ideas/` by default.
+- `docs/specs/ideas/` — unscheduled ideas awaiting triage.
+- `docs/specs/archive/` — completed or cancelled specs retaining close-out evidence.
+
+Folder location plus YAML frontmatter `status:` is the single source of truth for spec state:
+
+- **`status: ready` in `docs/specs/active/`** — pre-scoped upstream handoff; start execution directly unless ambiguous or blocked.
+- **`status: draft`** — open decisions remain; clarify and obtain owner approval before edits.
+
+### Close-out write-back (after verification passes)
+
+1. Flip `- [ ]` to `- [x]` for the matching spec ID in `docs/roadmap/ROADMAP.md` (do not rewrite relative paths).
+2. Update `docs/domain/GLOSSARY.md` and `docs/domain/ARCHITECTURE.md` in place (`< 200` lines each) when schemas, invariants, or module boundaries changed (or record `none`).
+3. Fill `## Close-Out Evidence`, set YAML `status: done`, and move the verified spec (and paired `.feature`, if present) from `docs/specs/active/` to `docs/specs/archive/`.

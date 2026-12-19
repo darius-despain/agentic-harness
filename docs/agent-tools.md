@@ -163,7 +163,8 @@ changing. For another project:
 5. Add the local ignore rules above and logger rules from [project setup](project-setup.md).
    Configure logging separately if wanted. If using `install_project.py`, preview
    and install the logger before copying the full harness; that installer handles
-   only the logger, not selection, profiles, skills or bridges.
+   only the logger (plus optional `--with-context` templates/ignore rules), not
+   selection, profiles, skills or bridges.
 6. Run the smoke checks below, then start new native sessions to confirm discovery.
 
 For shared symlinks, follow the real `AGENTS.md` source for shared assets and pass

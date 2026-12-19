@@ -1,13 +1,13 @@
 ---
 id: SPEC-XXX
 title: Short descriptive title
-status: ready # draft | ready | in-progress | blocked | done | cancelled
+status: ready # idea | draft | ready | in-progress | blocked | done | cancelled
 priority: unassigned # high | medium | low | unassigned
 target_packages:
   - path/or/module
 adrs_referenced: []
 dependencies: []
-feature_file: SPEC-XXX-short-title.feature
+feature_file: SPEC-XXX-short-title.feature # or null
 ---
 
 # SPEC-XXX — Short descriptive title

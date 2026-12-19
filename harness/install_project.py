@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preview or install a project-local logger without overwriting existing assets."""
+"""Preview or install a project-local logger and optional --with-context templates without overwriting existing assets."""
 import argparse
 import json
 from pathlib import Path
@@ -106,6 +106,9 @@ def install(root, project, apply=False, with_context=False):
                 break
             if path.exists() and not path.is_dir():
                 raise ValueError(f'{key} has a non-directory component')
+        for rel_dest, dest_file, _ in context_plan_files:
+            if directory == dest_file or directory.is_relative_to(dest_file):
+                raise ValueError(f'{key} conflicts with context file path: {rel_dest}')
     source = Path(__file__).resolve().with_name('audit.py').read_bytes()
     target = root / 'harness/audit.py'
     if target.exists() and target.read_bytes() != source:

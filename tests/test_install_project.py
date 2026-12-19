@@ -206,5 +206,26 @@ class ProjectInstallTests(unittest.TestCase):
             self.assertEqual(outside_file.read_text(), 'external\n')
 
 
+    def test_with_context_rejects_config_dir_collision_before_writes(self):
+        config_path = self.root / 'harness-config.json'
+        for bad_dir in ('AGENTS.md', 'AGENTS.md/reports', 'docs/roadmap/ROADMAP.md'):
+            with self.subTest(bad_dir=bad_dir):
+                config_path.write_text(json.dumps({
+                    'template_version': '2.0',
+                    'project': 'fixture',
+                    'session_persistence_dir': 'conversations',
+                    'audit_output_dir': bad_dir,
+                    'max_age_days': 30,
+                    'minimum_sessions': 2,
+                }))
+                self.run_install(apply=False, with_context=True, success=False)
+                self.run_install(apply=True, with_context=True, success=False)
+                self.assertFalse((self.root / 'harness').exists())
+                self.assertFalse((self.root / '.gitignore').exists())
+                self.assertFalse((self.root / 'AGENTS.md').exists())
+                self.assertFalse((self.root / 'docs').exists())
+                self.assertFalse((self.root / 'conversations').exists())
+
+
 if __name__ == '__main__':
     unittest.main()

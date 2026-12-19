@@ -13,7 +13,7 @@ checks: [exact commands, cwd, expected behavior]
 limits: no journal/preflight/network Git/staging/commit; corrections<=2
 ```
 
-Return compactly: `track/attempt/status`, changed/new paths, criteria met/unmet, exact checks with exit codes and test counts, and blocker/failure category plus `file:line` citations. Preserve compact failure findings when resuming the implementer. Identify the task and file or spec for failed tests. Keep raw logs out of the handoff.
+Return compactly: `track/attempt/status`, changed/new paths, criteria met/unmet, `domain_drift: none|<changed schemas/boundaries>`, exact checks with exit codes and test counts, and blocker/failure category plus `file:line` citations. Preserve compact failure findings when resuming the implementer. Identify the task and file or spec for failed tests. Keep raw logs out of the handoff.
 
 ## Verifier input and receipt
 

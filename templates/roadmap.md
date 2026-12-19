@@ -1,5 +1,7 @@
 # Project roadmap
 
+Folder location (`docs/specs/ideas/`, `docs/specs/active/`, `docs/specs/archive/`) and YAML `status:` are the single source of truth for spec state. Reference specs by stable ID here rather than fragile relative file paths.
+
 ## Goal and why now
 
 Describe the outcome and why the project is pursuing it now.
@@ -12,5 +14,9 @@ Describe the outcome and why the project is pursuing it now.
 
 Describe the outcome that completes the epic.
 
-- [TASK-ID](task-id.md) — Observable result and current status.
+- [ ] **SPEC-001** — Observable result.
 - Rough subtask or follow-up idea.
+
+## Ideas
+
+- [ ] **SPEC-002** — Unscheduled idea awaiting triage (see `docs/specs/ideas/`).
